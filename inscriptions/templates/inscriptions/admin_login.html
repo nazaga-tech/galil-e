@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Administration — Galilée 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+<div class="login-page">
+  <div class="login-orb" style="width:400px;height:400px;background:var(--gold);top:-100px;right:-100px"></div>
+  <div class="login-orb" style="width:300px;height:300px;background:#4a6fa5;bottom:-50px;left:-50px"></div>
+  <div class="login-card">
+    <div class="login-header">
+      <div class="nav-logo" style="justify-content:center;font-size:1.4rem;margin-bottom:16px">
+        <span class="logo-cross">✝</span>
+        <span class="logo-text">Galilée <em>2026</em></span>
+      </div>
+      <h2>Espace Administration</h2>
+      <p>Connectez-vous pour accéder au tableau de bord</p>
+    </div>
+    {% if erreur %}
+      <div class="alert alert-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+        <span>Identifiants incorrects. Veuillez réessayer.</span>
+      </div>
+    {% endif %}
+    <form method="post" id="login-form">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="username">Identifiant</label>
+        <input type="text" id="username" name="username" placeholder="admin" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <div style="position:relative">
+          <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+          <button type="button" onclick="document.getElementById('password').type = document.getElementById('password').type === 'password' ? 'text' : 'password'" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-light);background:none;border:none;cursor:pointer;padding:0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="login-btn">
+        <span id="login-btn-text">Se connecter</span>
+        <span class="spinner" id="login-spinner" style="display:none"></span>
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:24px;font-size:.82rem;color:var(--text-light)">
+      <a href="{% url 'accueil' %}" style="color:var(--gold)">← Retour au site</a>
+    </p>
+  </div>
+</div>
+<script src="{% static 'js/main.js' %}"></script>
+<script>
+document.getElementById('login-form').addEventListener('submit', function() {
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true;
+  document.getElementById('login-btn-text').style.display = 'none';
+  document.getElementById('login-spinner').style.display = 'inline-block';
+});
+</script>
+</body>
+</html>

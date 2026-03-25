@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Galilée 2026{% endblock %} — Paroisse Saint Joseph Artisan</title>
+  <meta name="description" content="Galilée 2026 — Inscription en ligne. Paroisse Saint Joseph Artisan d'Attécoubé, Abidjan.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body {% block body_class %}{% endblock %}>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="{% url 'accueil' %}" class="nav-logo">
+      <span class="logo-cross">✝</span>
+      <span class="logo-text">Galilée <em>2026</em></span>
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a href="{% url 'accueil' %}">Accueil</a>
+      <a href="{% url 'inscription_etape1' %}">Inscription</a>
+      {% if user.is_staff %}
+        <a href="{% url 'dashboard' %}" class="nav-admin">Dashboard</a>
+        <a href="{% url 'admin_logout' %}" style="color:rgba(255,255,255,.5);font-size:.8rem">Déconnexion</a>
+      {% else %}
+        <a href="{% url 'admin_login' %}" class="nav-admin">Espace Admin</a>
+      {% endif %}
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+{% if messages %}
+  <div class="messages-container">
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <span class="logo-cross">✝</span>
+          <span class="logo-text">Galilée <em>2026</em></span>
+        </div>
+        <p>Paroisse Saint Joseph Artisan d'Attécoubé, Abidjan, Côte d'Ivoire.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Navigation</h4>
+        <a href="{% url 'accueil' %}">Accueil</a>
+        <a href="{% url 'inscription_etape1' %}">Inscription</a>
+        <a href="{% url 'admin_login' %}">Administration</a>
+      </div>
+      <div class="footer-contact">
+        <h4>Contact</h4>
+        <p>Paroisse Saint Joseph Artisan</p>
+        <p>Attécoubé, Abidjan</p>
+        <p>Côte d'Ivoire</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Galilée — Paroisse Saint Joseph Artisan d'Attécoubé. Tous droits réservés.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

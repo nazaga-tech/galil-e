@@ -1,0 +1,118 @@
+{% extends 'inscriptions/base.html' %}
+{% load static %}
+
+{% block title %}Inscription — Étape 1{% endblock %}
+{% block body_class %}class="form-page"{% endblock %}
+
+{% block content %}
+
+<div class="form-hero">
+  <p class="hero-eyebrow" style="position:relative">Paroisse Saint Joseph Artisan d'Attécoubé</p>
+  <h1>Inscription <em>Galilée 2026</em></h1>
+  <p>Remplissez le formulaire ci-dessous pour réserver votre place</p>
+</div>
+
+<div class="form-container">
+  <div class="form-card">
+
+    <!-- INDICATEUR D'ÉTAPES -->
+    <div class="steps-indicator">
+      <div class="step-item active">
+        <div class="step-circle">1</div>
+        <span class="step-label">Informations</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item">
+        <div class="step-circle">2</div>
+        <span class="step-label">Paiement</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item">
+        <div class="step-circle">3</div>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+    </div>
+
+    <div class="form-section-header">
+      <h3>Vos informations personnelles</h3>
+      <p>Tous les champs marqués d'un * sont obligatoires</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <!-- Erreurs globales -->
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+          <div>{% for error in form.non_field_errors %}{{ error }}{% endfor %}</div>
+        </div>
+      {% endif %}
+
+      <!-- NOM / PRÉNOM -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.nom.id_for_label }}">
+            {{ form.nom.label }} <span class="required">*</span>
+          </label>
+          {{ form.nom }}
+          {% if form.nom.errors %}
+            <div class="field-error" style="display:block">{{ form.nom.errors.0 }}</div>
+          {% endif %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.prenom.id_for_label }}">
+            {{ form.prenom.label }} <span class="required">*</span>
+          </label>
+          {{ form.prenom }}
+          {% if form.prenom.errors %}
+            <div class="field-error" style="display:block">{{ form.prenom.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="form-group">
+        <label for="{{ form.contact.id_for_label }}">
+          {{ form.contact.label }} <span class="required">*</span>
+        </label>
+        <div class="phone-input-wrap {% if form.contact.errors %}has-error{% endif %}">
+          <span class="phone-prefix">🇨🇮 +225</span>
+          {{ form.contact }}
+        </div>
+        <div class="field-hint">Entrez votre numéro sans le code pays</div>
+        {% if form.contact.errors %}
+          <div class="field-error" style="display:block">{{ form.contact.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <!-- QUARTIER -->
+      <div class="form-group">
+        <label for="{{ form.quartier.id_for_label }}">
+          {{ form.quartier.label }} <span class="required">*</span>
+        </label>
+        {{ form.quartier }}
+        {% if form.quartier.errors %}
+          <div class="field-error" style="display:block">{{ form.quartier.errors.0 }}</div>
+        {% endif %}
+      </div>
+
+      <!-- ALLERGIES -->
+      <div class="form-group">
+        <label for="{{ form.allergies.id_for_label }}">{{ form.allergies.label }}</label>
+        {{ form.allergies }}
+        <div class="field-hint">Optionnel — nous prenons soin de tous nos participants</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">
+        <span>Continuer vers le paiement</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

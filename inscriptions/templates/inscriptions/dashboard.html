@@ -1,0 +1,389 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tableau de bord — Galilée 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body class="admin-page">
+
+<!-- SIDEBAR -->
+<aside class="admin-sidebar">
+  <div class="nav-logo" style="padding:0 24px;margin-bottom:40px">
+    <span class="logo-cross">✝</span>
+    <span class="logo-text">Galilée <em>2026</em></span>
+  </div>
+  <nav class="sidebar-nav">
+    <span class="sidebar-section-title">Navigation</span>
+    <a href="{% url 'dashboard' %}" class="sidebar-link active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Tableau de bord
+    </a>
+    <a href="#participants-section" class="sidebar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Participants
+    </a>
+
+    <span class="sidebar-section-title">Configuration</span>
+    <a href="{% url 'config_paiement' %}" class="sidebar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Liens de paiement
+      {% if not config or not config.lien_orange_money and not config.lien_wave %}
+        <span style="background:#dc2626;color:white;font-size:.65rem;padding:1px 6px;border-radius:10px;margin-left:4px">!</span>
+      {% endif %}
+    </a>
+
+    <span class="sidebar-section-title">Exports</span>
+    <a href="{% url 'export_pdf' %}" class="sidebar-link" target="_blank">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+      Exporter en PDF
+    </a>
+    <a href="{% url 'export_excel' %}" class="sidebar-link" target="_blank">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h2M14 13h2"/></svg>
+      Exporter en Excel
+    </a>
+
+    <span class="sidebar-section-title">Compte</span>
+    <a href="{% url 'accueil' %}" class="sidebar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+      Voir le site
+    </a>
+    <a href="{% url 'admin_logout' %}" class="sidebar-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      Déconnexion
+    </a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="admin-main">
+
+  <!-- TOPBAR -->
+  <div class="admin-topbar">
+    <div>
+      <h1>Tableau de bord</h1>
+      <p>Galilée 2026 — Paroisse Saint Joseph Artisan d'Attécoubé</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <a href="{% url 'config_paiement' %}" class="btn btn-sm btn-secondary" style="font-size:.8rem">
+        ⚙️ Liens de paiement
+      </a>
+      <div style="width:36px;height:36px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--navy)">{{ request.user.username|first|upper }}</div>
+    </div>
+  </div>
+
+  <!-- ALERTE si pas de liens configurés -->
+  {% if not config or not config.lien_orange_money and not config.lien_wave %}
+  <div class="alert alert-warning" style="margin-bottom:24px">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+    <span>⚠️ Aucun lien de paiement n'est configuré. Les participants ne pourront pas payer.
+      <a href="{% url 'config_paiement' %}" style="font-weight:700;margin-left:8px;text-decoration:underline">Configurer maintenant →</a>
+    </span>
+  </div>
+  {% endif %}
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-card-icon icon-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      </div>
+      <div class="stat-card-body">
+        <div class="stat-card-value">{{ total }}</div>
+        <div class="stat-card-label">Total inscrits</div>
+        <div class="stat-card-delta">{{ total }} inscription(s)</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon icon-green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div class="stat-card-body">
+        <div class="stat-card-value">{{ payes }}</div>
+        <div class="stat-card-label">Paiements validés</div>
+        <div class="stat-card-delta" style="color:var(--success)">{{ taux_paiement }}% validés</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon icon-gold">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+      </div>
+      <div class="stat-card-body">
+        <div class="stat-card-value" style="font-size:1.3rem">{{ montant_total }}</div>
+        <div class="stat-card-label">Total collecté (FCFA)</div>
+        <div class="stat-card-delta" style="color:var(--gold)">{% if config %}{{ config.montant }} FCFA/inscrit{% endif %}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card-icon icon-red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+      </div>
+      <div class="stat-card-body">
+        <div class="stat-card-value">{{ en_attente }}</div>
+        <div class="stat-card-label">En attente de validation</div>
+        <div class="stat-card-delta" style="color:#d97706">À valider manuellement</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAPHIQUES -->
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:32px">
+    <div class="table-card" style="padding:24px">
+      <h3 style="font-family:var(--font-display);font-size:1.05rem;color:var(--navy);margin-bottom:6px">Répartition par quartier</h3>
+      <p style="font-size:.82rem;color:var(--text-light);margin-bottom:16px">Top quartiers représentés</p>
+      {% for q in quartiers %}
+      <div class="chart-bar-wrap">
+        <span class="chart-bar-label" style="font-size:.78rem;width:90px">{{ q.quartier|truncatechars:12 }}</span>
+        <div class="chart-bar-track">
+          {% if quartiers.0.count > 0 %}
+          <div class="chart-bar-fill" style="width:{% widthratio q.count quartiers.0.count 100 %}%;background:{% cycle '#c9a84c' '#4a6fa5' '#16a34a' '#dc2626' '#9333ea' '#ea580c' %}"></div>
+          {% endif %}
+        </div>
+        <span class="chart-bar-count">{{ q.count }}</span>
+      </div>
+      {% empty %}<p style="color:var(--text-light);font-size:.85rem">Aucune donnée</p>{% endfor %}
+    </div>
+
+    <div class="table-card" style="padding:24px">
+      <h3 style="font-family:var(--font-display);font-size:1.05rem;color:var(--navy);margin-bottom:6px">Modes de paiement</h3>
+      <p style="font-size:.82rem;color:var(--text-light);margin-bottom:16px">Orange Money vs Wave</p>
+      {% if total_paiements > 0 %}
+      <div style="margin-bottom:16px">
+        <div style="font-size:.85rem;font-weight:600;margin-bottom:4px"><img src="{% static 'img/orange_logo.svg' %}" alt="" style="height:20px;vertical-align:middle;margin-right:6px"> Orange Money</div>
+        <div style="height:10px;background:var(--cream-dark);border-radius:5px;overflow:hidden;margin-bottom:4px">
+          <div style="height:100%;width:{% widthratio orange_count total_paiements 100 %}%;background:var(--orange-money);border-radius:5px"></div>
+        </div>
+        <div style="font-size:.75rem;color:var(--text-light)">{{ orange_count }} inscrit(s)</div>
+      </div>
+      <div style="margin-bottom:20px">
+        <div style="font-size:.85rem;font-weight:600;margin-bottom:4px"><img src="{% static 'img/wave_logo.jfif' %}" alt="" style="height:20px;vertical-align:middle;margin-right:6px;border-radius:4px"> Wave</div>
+        <div style="height:10px;background:var(--cream-dark);border-radius:5px;overflow:hidden;margin-bottom:4px">
+          <div style="height:100%;width:{% widthratio wave_count total_paiements 100 %}%;background:var(--wave-blue);border-radius:5px"></div>
+        </div>
+        <div style="font-size:.75rem;color:var(--text-light)">{{ wave_count }} inscrit(s)</div>
+      </div>
+      {% else %}<p style="color:var(--text-light);font-size:.85rem;padding:20px 0">Aucun paiement enregistré</p>{% endif %}
+      <div style="padding-top:16px;border-top:1px solid var(--cream-dark);text-align:center">
+        <span style="font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--navy)">{{ total_paiements }}</span>
+        <span style="font-size:.8rem;color:var(--text-light);display:block">paiements enregistrés</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-card" id="participants-section">
+    <div class="table-header">
+      <h3>Liste des participants</h3>
+      <form method="get" class="table-actions" id="search-form">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          {{ form.q }}
+        </div>
+        {{ form.statut }}
+        {{ form.mode }}
+        <button type="submit" class="btn btn-sm btn-secondary">Filtrer</button>
+        {% if request.GET %}<a href="{% url 'dashboard' %}" class="btn btn-sm btn-secondary">✕</a>{% endif %}
+        <a href="{% url 'export_pdf' %}" target="_blank" class="btn btn-sm btn-export-pdf">PDF</a>
+        <a href="{% url 'export_excel' %}" target="_blank" class="btn btn-sm btn-export-excel">Excel</a>
+      </form>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Nom complet</th><th>Contact</th><th>Quartier</th>
+            <th>Mode</th><th>N° Transaction</th><th>Statut</th><th>Date</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in page %}{% with paiement=p.paiement_set.first %}
+          <tr id="row-{{ p.pk }}">
+            <td style="color:var(--text-light);font-size:.8rem">{{ page.start_index|add:forloop.counter0 }}</td>
+            <td><strong>{{ p.nom_complet }}</strong></td>
+            <td style="font-family:monospace;font-size:.85rem">{{ p.contact }}</td>
+            <td>{{ p.quartier }}</td>
+            <td><span style="font-size:.82rem">{% if paiement %}
+                  {% if paiement.mode == 'orange_money' %}
+                    <img src="{% static 'img/orange_logo.svg' %}" alt="Orange" class="payment-logo-sm" style="margin-right:5px">
+                  {% else %}
+                    <img src="{% static 'img/wave_logo.jfif' %}" alt="Wave" class="payment-logo-sm" style="margin-right:5px;border-radius:4px">
+                  {% endif %}
+                  {{ paiement.get_mode_display }}
+                {% else %}—{% endif %}</span></td>
+            <td style="font-family:monospace;font-size:.78rem;color:var(--text-mid)">
+              {% if paiement %}{{ paiement.numero_transaction|truncatechars:18 }}{% else %}—{% endif %}
+            </td>
+            <td id="statut-{{ p.pk }}">
+              {% if paiement %}
+                {% if paiement.statut == 'valide' %}<span class="badge badge-green">✓ Validé</span>
+                {% elif paiement.statut == 'en_attente' %}<span class="badge badge-yellow">⏳ En attente</span>
+                {% else %}<span class="badge badge-red">✗ Rejeté</span>{% endif %}
+              {% else %}<span class="badge badge-yellow">⏳ En attente</span>{% endif %}
+            </td>
+            <td style="font-size:.8rem;color:var(--text-light)">{{ p.date_inscription|date:"d/m/Y H:i" }}</td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap">
+              <button onclick="openDetail({{ p.pk }})"
+                style="padding:5px 10px;border-radius:4px;border:1px solid #e2d9c8;background:white;font-size:.75rem;cursor:pointer;color:var(--text-mid)"
+                onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'"
+                onmouseout="this.style.borderColor='#e2d9c8';this.style.color='var(--text-mid)'">Détail</button>
+              {% if paiement and paiement.statut == 'en_attente' %}
+                <button onclick="validerPaiement({{ paiement.pk }}, {{ p.pk }})"
+                  style="padding:5px 10px;border-radius:4px;border:1px solid #bbf7d0;background:#f0fdf4;font-size:.75rem;cursor:pointer;color:#16a34a;font-weight:600">✓ Valider</button>
+                <button onclick="rejeterPaiement({{ paiement.pk }}, {{ p.pk }})"
+                  style="padding:5px 10px;border-radius:4px;border:1px solid #fecaca;background:#fef2f2;font-size:.75rem;cursor:pointer;color:#dc2626;font-weight:600">✗ Rejeter</button>
+              {% endif %}
+            </td>
+          </tr>
+          {% endwith %}{% empty %}
+          <tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-light)">Aucun participant trouvé.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PAGINATION -->
+    <div style="padding:16px 20px;border-top:1px solid #f0f4f8;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <span style="font-size:.82rem;color:var(--text-light)">{{ page.paginator.count }} participant(s) · Page {{ page.number }} sur {{ page.paginator.num_pages }}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" style="padding:6px 12px;border:1px solid #e2d9c8;border-radius:4px;font-size:.82rem;color:var(--text-mid);background:white">← Préc.</a>{% endif %}
+        {% for i in page.paginator.page_range %}
+          {% if i == page.number %}<span style="padding:6px 12px;border:1px solid var(--gold);border-radius:4px;font-size:.82rem;font-weight:700;background:var(--gold);color:var(--navy)">{{ i }}</span>
+          {% elif i >= page.number|add:"-2" and i <= page.number|add:"2" %}<a href="?page={{ i }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" style="padding:6px 12px;border:1px solid #e2d9c8;border-radius:4px;font-size:.82rem;color:var(--text-mid);background:white">{{ i }}</a>{% endif %}
+        {% endfor %}
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" style="padding:6px 12px;border:1px solid #e2d9c8;border-radius:4px;font-size:.82rem;color:var(--text-mid);background:white">Suiv. →</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL DÉTAIL -->
+<div class="modal-overlay" id="modal-detail">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Détail du participant</h3>
+      <button class="modal-close" onclick="document.getElementById('modal-detail').classList.remove('open')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="modal-body" class="detail-grid"></div>
+    <div id="modal-actions" style="margin-top:24px;padding-top:16px;border-top:1px solid var(--cream-dark);display:flex;justify-content:flex-end;gap:10px">
+      <button class="btn btn-sm btn-secondary" onclick="document.getElementById('modal-detail').classList.remove('open')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+{% csrf_token %}
+<script src="{% static 'js/main.js' %}"></script>
+<script>
+const CSRF = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+function openDetail(pk) {
+  const modal = document.getElementById('modal-detail');
+  const body = document.getElementById('modal-body');
+  const actions = document.getElementById('modal-actions');
+  modal.classList.add('open');
+  body.innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-light)">Chargement...</div>';
+
+  fetch(`/dashboard/participant/${pk}/`, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .then(r => r.json())
+    .then(d => {
+      const sc = { valide:'badge-green', en_attente:'badge-yellow', rejete:'badge-red' };
+      body.innerHTML = `
+        <div class="detail-field"><div class="detail-label">Nom</div><div class="detail-value">${d.nom}</div></div>
+        <div class="detail-field"><div class="detail-label">Prénom</div><div class="detail-value">${d.prenom}</div></div>
+        <div class="detail-field"><div class="detail-label">Contact</div><div class="detail-value">${d.contact}</div></div>
+        <div class="detail-field"><div class="detail-label">Quartier</div><div class="detail-value">${d.quartier}</div></div>
+        <div class="detail-field" style="grid-column:1/-1"><div class="detail-label">Allergies</div><div class="detail-value">${d.allergies}</div></div>
+        <div class="detail-field"><div class="detail-label">Mode paiement</div><div class="detail-value">${d.mode_icon} ${d.mode}</div></div>
+        <div class="detail-field"><div class="detail-label">Statut</div><div class="detail-value" id="modal-statut-badge"><span class="badge ${sc[d.statut_code]||'badge-yellow'}">${d.statut}</span></div></div>
+        <div class="detail-field"><div class="detail-label">Montant</div><div class="detail-value" style="font-weight:700;color:var(--gold)">${d.montant}</div></div>
+        <div class="detail-field"><div class="detail-label">N° Reçu</div><div class="detail-value" style="font-family:monospace">${d.numero_recu}</div></div>
+        <div class="detail-field" style="grid-column:1/-1"><div class="detail-label">N° Transaction</div><div class="detail-value" style="font-family:monospace;font-weight:600">${d.numero_transaction}</div></div>
+        <div class="detail-field" style="grid-column:1/-1"><div class="detail-label">Date</div><div class="detail-value">${d.date}</div></div>`;
+
+      // Boutons valider/rejeter dans le modal si en attente
+      actions.innerHTML = '<button class="btn btn-sm btn-secondary" onclick="document.getElementById(\'modal-detail\').classList.remove(\'open\')">Fermer</button>';
+      if (d.statut_code === 'en_attente' && d.paiement_pk) {
+        actions.innerHTML = `
+          <button class="btn btn-sm btn-secondary" onclick="document.getElementById('modal-detail').classList.remove('open')">Fermer</button>
+          <button onclick="rejeterPaiement(${d.paiement_pk}, null)" style="padding:9px 16px;border-radius:4px;border:1px solid #fecaca;background:#fef2f2;font-size:.8rem;cursor:pointer;color:#dc2626;font-weight:600">✗ Rejeter</button>
+          <button onclick="validerPaiement(${d.paiement_pk}, null)" style="padding:9px 16px;border-radius:4px;border:1px solid #bbf7d0;background:#f0fdf4;font-size:.8rem;cursor:pointer;color:#16a34a;font-weight:600">✓ Valider le paiement</button>`;
+      }
+    })
+    .catch(() => body.innerHTML = '<div style="color:var(--error);padding:20px;text-align:center">Erreur de chargement.</div>');
+}
+
+function validerPaiement(paiementPk, participantPk) {
+  if (!confirm('Confirmer la validation de ce paiement ?')) return;
+  fetch(`/dashboard/paiement/${paiementPk}/valider/`, {
+    method: 'POST',
+    headers: { 'X-CSRFToken': CSRF, 'X-Requested-With': 'XMLHttpRequest' }
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      // Mettre à jour la ligne dans le tableau
+      if (participantPk) {
+        const cell = document.getElementById(`statut-${participantPk}`);
+        if (cell) cell.innerHTML = '<span class="badge badge-green">✓ Validé</span>';
+        // Retirer les boutons valider/rejeter de la ligne
+        const row = document.getElementById(`row-${participantPk}`);
+        if (row) {
+          const btns = row.querySelectorAll('button:not(:first-child)');
+          btns.forEach(b => b.remove());
+        }
+      }
+      // Fermer le modal et mettre à jour le badge dedans
+      const badge = document.getElementById('modal-statut-badge');
+      if (badge) badge.innerHTML = '<span class="badge badge-green">✓ Validé</span>';
+      document.getElementById('modal-actions').innerHTML =
+        '<button class="btn btn-sm btn-secondary" onclick="document.getElementById(\'modal-detail\').classList.remove(\'open\')">Fermer</button>';
+      showToast('✅ Paiement validé avec succès', 'success');
+    }
+  });
+}
+
+function rejeterPaiement(paiementPk, participantPk) {
+  if (!confirm('Rejeter ce paiement ?')) return;
+  fetch(`/dashboard/paiement/${paiementPk}/rejeter/`, {
+    method: 'POST',
+    headers: { 'X-CSRFToken': CSRF, 'X-Requested-With': 'XMLHttpRequest' }
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      if (participantPk) {
+        const cell = document.getElementById(`statut-${participantPk}`);
+        if (cell) cell.innerHTML = '<span class="badge badge-red">✗ Rejeté</span>';
+        const row = document.getElementById(`row-${participantPk}`);
+        if (row) { const btns = row.querySelectorAll('button:not(:first-child)'); btns.forEach(b => b.remove()); }
+      }
+      const badge = document.getElementById('modal-statut-badge');
+      if (badge) badge.innerHTML = '<span class="badge badge-red">✗ Rejeté</span>';
+      document.getElementById('modal-actions').innerHTML =
+        '<button class="btn btn-sm btn-secondary" onclick="document.getElementById(\'modal-detail\').classList.remove(\'open\')">Fermer</button>';
+      showToast('⚠️ Paiement rejeté', 'warning');
+    }
+  });
+}
+
+function showToast(msg, type) {
+  const t = document.createElement('div');
+  t.className = `alert alert-${type === 'success' ? 'success' : 'warning'}`;
+  t.style.cssText = 'position:fixed;top:24px;right:24px;z-index:999;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.15)';
+  t.innerHTML = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+document.getElementById('modal-detail').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('open');
+});
+</script>
+</body>
+</html>

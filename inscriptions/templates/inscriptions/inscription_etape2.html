@@ -1,0 +1,189 @@
+{% extends 'inscriptions/base.html' %}
+{% load static %}
+{% block title %}Inscription — Paiement{% endblock %}
+{% block body_class %}class="form-page"{% endblock %}
+
+{% block content %}
+<div class="form-hero">
+  <p class="hero-eyebrow" style="position:relative">Paroisse Saint Joseph Artisan d'Attécoubé</p>
+  <h1>Paiement <em>Galilée 2026</em></h1>
+  <p>Suivez les étapes ci-dessous pour finaliser votre inscription</p>
+</div>
+
+<div class="form-container">
+  <div class="form-card">
+
+    <div class="steps-indicator">
+      <div class="step-item done">
+        <div class="step-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <span class="step-label">Informations</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item active">
+        <div class="step-circle">2</div>
+        <span class="step-label">Paiement</span>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step-item">
+        <div class="step-circle">3</div>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" style="width:66%"></div></div>
+    </div>
+
+    {% if form.errors %}
+      <div class="alert alert-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+        <span>Veuillez corriger les erreurs ci-dessous.</span>
+      </div>
+    {% endif %}
+
+    <!-- MONTANT -->
+    <div class="amount-box">
+      <div class="amount-label">Montant à payer</div>
+      <div class="amount-value"><span class="amount-currency">FCFA </span>{{ montant }}</div>
+    </div>
+
+    <form method="post" novalidate id="payment-form">
+      {% csrf_token %}
+
+      <!-- ÉTAPE A : Choisir le mode -->
+      <div style="background:var(--cream);border-radius:var(--radius-md);padding:20px 24px;margin-bottom:24px;border-left:4px solid var(--gold)">
+        <p style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:4px">Étape 1</p>
+        <p style="font-weight:600;color:var(--navy)">Choisissez votre mode de paiement</p>
+      </div>
+
+      <div class="form-group">
+        <div class="payment-selector">
+          <label class="payment-option orange {% if form.mode.value == 'orange_money' %}selected{% endif %}" id="opt-orange" onclick="selectPayment('orange')">
+            <input type="radio" name="mode" value="orange_money" {% if form.mode.value == 'orange_money' %}checked{% endif %}>
+            <div class="payment-option-icon">
+              <img src="{% static 'img/orange_logo.svg' %}" alt="Orange Money" class="payment-logo">
+            </div>
+            <div class="payment-option-name">Orange Money</div>
+            <div class="payment-option-info">{% if config and config.lien_orange_money %}Lien disponible{% else %}Non configuré{% endif %}</div>
+          </label>
+          <label class="payment-option wave {% if form.mode.value == 'wave' %}selected{% endif %}" id="opt-wave" onclick="selectPayment('wave')">
+            <input type="radio" name="mode" value="wave" {% if form.mode.value == 'wave' %}checked{% endif %}>
+            <div class="payment-option-icon">
+              <img src="{% static 'img/wave_logo.jfif' %}" alt="Wave" class="payment-logo">
+            </div>
+            <div class="payment-option-name">Wave</div>
+            <div class="payment-option-info">{% if config and config.lien_wave %}Lien disponible{% else %}Non configuré{% endif %}</div>
+          </label>
+        </div>
+        {% if form.mode.errors %}<div class="field-error" style="display:block">{{ form.mode.errors.0 }}</div>{% endif %}
+      </div>
+
+      <!-- ÉTAPE B : Cliquer sur le lien de paiement -->
+      <div style="background:var(--cream);border-radius:var(--radius-md);padding:20px 24px;margin-bottom:24px;border-left:4px solid var(--gold)">
+        <p style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:4px">Étape 2</p>
+        <p style="font-weight:600;color:var(--navy);margin-bottom:16px">Effectuez votre dépôt en cliquant sur le lien</p>
+
+        <!-- Lien Orange Money -->
+        <div id="lien-orange" style="display:none">
+          {% if config and config.lien_orange_money %}
+            <a href="{{ config.lien_orange_money }}" target="_blank" class="btn btn-primary btn-full" style="justify-content:center;background:linear-gradient(135deg,#f97316,#fb923c);margin-bottom:8px">
+              <img src="{% static 'img/orange_logo.svg' %}" alt="Orange" style="height:22px;margin-right:8px;vertical-align:middle"> Payer via Orange Money
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+            </a>
+            <p style="font-size:.78rem;color:var(--text-light);text-align:center">Le lien s'ouvrira dans un nouvel onglet</p>
+          {% else %}
+            <div class="alert alert-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><span>Le lien Orange Money n'est pas encore configuré. Contactez l'organisateur.</span></div>
+          {% endif %}
+        </div>
+
+        <!-- Lien Wave -->
+        <div id="lien-wave" style="display:none">
+          {% if config and config.lien_wave %}
+            <a href="{{ config.lien_wave }}" target="_blank" class="btn btn-primary btn-full" style="justify-content:center;background:linear-gradient(135deg,#3b82f6,#60a5fa);margin-bottom:8px">
+              <img src="{% static 'img/wave_logo.jfif' %}" alt="Wave" style="height:22px;border-radius:4px;margin-right:8px;vertical-align:middle"> Payer via Wave
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg>
+            </a>
+            <p style="font-size:.78rem;color:var(--text-light);text-align:center">Le lien s'ouvrira dans un nouvel onglet</p>
+          {% else %}
+            <div class="alert alert-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><span>Le lien Wave n'est pas encore configuré. Contactez l'organisateur.</span></div>
+          {% endif %}
+        </div>
+
+        <div id="lien-placeholder" style="text-align:center;padding:16px;color:var(--text-light);font-style:italic;font-size:.9rem">
+          ← Sélectionnez d'abord votre mode de paiement
+        </div>
+      </div>
+
+      <!-- ÉTAPE C : Saisir le numéro de transaction -->
+      <div style="background:var(--cream);border-radius:var(--radius-md);padding:20px 24px;margin-bottom:24px;border-left:4px solid var(--gold)">
+        <p style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:4px">Étape 3</p>
+        <p style="font-weight:600;color:var(--navy);margin-bottom:16px">Saisissez votre numéro de transaction</p>
+        <div class="form-group" style="margin-bottom:0">
+          <label for="{{ form.numero_transaction.id_for_label }}">
+            {{ form.numero_transaction.label }} <span class="required">*</span>
+          </label>
+          {{ form.numero_transaction }}
+          <div class="field-hint">Numéro reçu par SMS après votre dépôt (ex : CI2026XXXXXXXXXX)</div>
+          {% if form.numero_transaction.errors %}
+            <div class="field-error" style="display:block">{{ form.numero_transaction.errors.0 }}</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- RÉCAPITULATIF -->
+      <div style="background:var(--cream);border-radius:var(--radius-md);padding:20px;margin-bottom:24px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="color:var(--text-light);font-size:.85rem">Participant</span>
+          <span style="font-weight:600">{{ inscription_data.prenom }} {{ inscription_data.nom }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="color:var(--text-light);font-size:.85rem">Contact</span>
+          <span style="font-weight:600">+225 {{ inscription_data.contact }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="color:var(--text-light);font-size:.85rem">Quartier</span>
+          <span style="font-weight:600">{{ inscription_data.quartier }}</span>
+        </div>
+        <div style="height:1px;background:var(--cream-dark);margin:12px 0"></div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="font-weight:700">Total</span>
+          <span style="font-weight:700;color:var(--gold)">{{ montant }} FCFA</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px">
+        <a href="{% url 'inscription_etape1' %}" class="btn btn-ghost" style="color:var(--text-mid);border-color:#e2d9c8;flex:1;justify-content:center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Retour
+        </a>
+        <button type="submit" class="btn btn-primary" id="btn-confirm" style="flex:2;justify-content:center">
+          <span id="btn-text">Confirmer mon inscription</span>
+          <span class="spinner" id="btn-spinner" style="display:none"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectPayment(method) {
+  document.getElementById('opt-orange').classList.remove('selected');
+  document.getElementById('opt-wave').classList.remove('selected');
+  document.getElementById('opt-' + method).classList.add('selected');
+  document.getElementById('lien-orange').style.display = method === 'orange' ? 'block' : 'none';
+  document.getElementById('lien-wave').style.display = method === 'wave' ? 'block' : 'none';
+  document.getElementById('lien-placeholder').style.display = 'none';
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const checked = document.querySelector('input[name="mode"]:checked');
+  if (checked) selectPayment(checked.value === 'orange_money' ? 'orange' : 'wave');
+});
+document.getElementById('payment-form').addEventListener('submit', function() {
+  const btn = document.getElementById('btn-confirm');
+  btn.disabled = true;
+  document.getElementById('btn-text').style.display = 'none';
+  document.getElementById('btn-spinner').style.display = 'inline-block';
+});
+</script>
+{% endblock %}

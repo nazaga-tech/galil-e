@@ -1,0 +1,108 @@
+{% extends 'inscriptions/base.html' %}
+{% load static %}
+{% block title %}Configuration des paiements{% endblock %}
+
+{% block content %}
+<div style="padding-top:88px;min-height:100vh;background:var(--cream)">
+<div style="max-width:680px;margin:40px auto;padding:0 24px">
+
+  <div style="margin-bottom:32px">
+    <a href="{% url 'dashboard' %}" style="color:var(--gold);font-size:.85rem;display:inline-flex;align-items:center;gap:6px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Retour au dashboard
+    </a>
+  </div>
+
+  <div class="form-card">
+    <div class="form-section-header">
+      <h3 style="font-family:var(--font-display);font-size:1.4rem;color:var(--navy)">⚙️ Configuration des liens de paiement</h3>
+      <p>Insérez vos liens Wave et Orange Money. Les participants les verront à l'étape de paiement.</p>
+    </div>
+
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="alert alert-success">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <!-- Orange Money -->
+      <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:var(--radius-md);padding:24px;margin-bottom:20px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <img src="{% static 'img/orange_logo.svg' %}" alt="Orange Money" style="height:44px;width:auto">
+          <div>
+            <h4 style="font-weight:700;color:#92400e">Orange Money</h4>
+            <p style="font-size:.82rem;color:#b45309">Collez ici votre lien de paiement Orange Money</p>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label for="{{ form.lien_orange_money.id_for_label }}">{{ form.lien_orange_money.label }}</label>
+          {{ form.lien_orange_money }}
+          {% if form.lien_orange_money.errors %}
+            <div class="field-error" style="display:block">{{ form.lien_orange_money.errors.0 }}</div>
+          {% endif %}
+          {% if config and config.lien_orange_money %}
+            <div class="field-hint">
+              ✅ Lien actuel :
+              <a href="{{ config.lien_orange_money }}" target="_blank" style="color:var(--gold)">{{ config.lien_orange_money|truncatechars:60 }}</a>
+            </div>
+          {% else %}
+            <div class="field-hint">⚠️ Aucun lien configuré pour le moment</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Wave -->
+      <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:var(--radius-md);padding:24px;margin-bottom:20px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+          <img src="{% static 'img/wave_logo.jfif' %}" alt="Wave" style="height:44px;width:auto;border-radius:8px">
+          <div>
+            <h4 style="font-weight:700;color:#1e40af">Wave</h4>
+            <p style="font-size:.82rem;color:#2563eb">Collez ici votre lien de paiement Wave</p>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label for="{{ form.lien_wave.id_for_label }}">{{ form.lien_wave.label }}</label>
+          {{ form.lien_wave }}
+          {% if form.lien_wave.errors %}
+            <div class="field-error" style="display:block">{{ form.lien_wave.errors.0 }}</div>
+          {% endif %}
+          {% if config and config.lien_wave %}
+            <div class="field-hint">
+              ✅ Lien actuel :
+              <a href="{{ config.lien_wave }}" target="_blank" style="color:var(--gold)">{{ config.lien_wave|truncatechars:60 }}</a>
+            </div>
+          {% else %}
+            <div class="field-hint">⚠️ Aucun lien configuré pour le moment</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Montant -->
+      <div style="background:var(--cream);border:1.5px solid #e2d9c8;border-radius:var(--radius-md);padding:24px;margin-bottom:28px">
+        <div class="form-group" style="margin-bottom:0">
+          <label for="{{ form.montant.id_for_label }}">
+            {{ form.montant.label }} <span class="required">*</span>
+          </label>
+          {{ form.montant }}
+          {% if form.montant.errors %}
+            <div class="field-error" style="display:block">{{ form.montant.errors.0 }}</div>
+          {% endif %}
+          <div class="field-hint">Montant que chaque participant devra payer pour s'inscrire</div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Enregistrer la configuration
+      </button>
+    </form>
+  </div>
+</div>
+</div>
+{% endblock %}
